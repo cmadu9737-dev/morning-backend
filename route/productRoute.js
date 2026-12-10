@@ -6,11 +6,23 @@ const {
     createProduct
 } = require("../controller/productController.js");
 
-const {
-    authenticateUser: protect
-} = require("../middleWare/authMiddleWare.js");
+// Import authentication middleware
+const protect = require("../middleWare/authMiddleWare.js");
 
-// Create a new product
+// Check imported functions
+console.log("PROTECT:", typeof protect);
+console.log("CREATE PRODUCT:", typeof createProduct);
+
+// Validate handlers
+if (typeof protect !== "function") {
+    throw new Error("Authentication middleware is not a function");
+}
+
+if (typeof createProduct !== "function") {
+    throw new Error("createProduct is not exported correctly");
+}
+
+// CREATE PRODUCT
 router.post("/create", protect, createProduct);
 
 module.exports = router;

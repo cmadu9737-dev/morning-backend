@@ -1,31 +1,51 @@
-require('dotenv').config();
 
-const express = require('express');
-const cors = require('cors');
-const connectDB = require('./config/db');
-const userRoute = require('./route/userRoute');
-const blogRoute = require('./route/blogRoute');
-const productRoute = require('./route/productRoute');
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+
+const connectDB = require("./config/db");
+
+const userRoute = require("./route/userRoute.js");
+const blogRoute = require("./route/blogRoute.js");
+const productRoute = require("./route/productRoute.js");
+
 const app = express();
-// middleware
+
+// MIDDLEWARE
 app.use(express.json());
 app.use(cors());
 
-const PORT = process.env.PORT
-//home route
-app.get('/', (req, res) => {
-    res.send('Hello, Whoba ogo FOUNDATION');
+// HOME ROUTE
+app.get("/", (req, res) => {
+    res.status(200).send("Hello, Whoba Ogo FOUNDATION! UPDATE");
 });
-// user routes
+
+// USER ROUTES
 app.use("/api/users", userRoute);
-// blog routes
+
+// BLOG ROUTES
 app.use("/api/blogs", blogRoute);
-// product routes
+
+// PRODUCT ROUTES
 app.use("/api/products", productRoute);
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
-// connect to database
+// SERVER CONFIGURATION
+const PORT = process.env.PORT || 5000;
 
-connectDB();
+// CONNECT DATABASE AND START SERVER
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Failed to start server:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();

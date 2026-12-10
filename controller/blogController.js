@@ -1,14 +1,14 @@
 
-const Blog = require('../model/blogModel.js');
+const Blog = require("../model/blogModel.js");
 
-// Create blog
+// CREATE BLOG
 const createBlog = async (req, res) => {
     try {
-        const { title, content, image } = req.body;
+        const { title, content, image, category } = req.body;
 
         if (!title || !content) {
             return res.status(400).json({
-                message: 'Please fill all required fields'
+                message: "Please fill in all required fields"
             });
         }
 
@@ -16,119 +16,153 @@ const createBlog = async (req, res) => {
             title,
             content,
             image,
+            category,
             author: req.user._id
         });
 
         const populatedBlog = await Blog.findById(blog._id)
             .populate("author", "-password");
 
-        res.status(201).json({
-            message: 'Blog created successfully',
+        return res.status(201).json({
+            message: "Blog post created successfully",
             blog: populatedBlog
         });
 
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            message: 'Server error',
+        console.error("Create Blog Error:", error);
+
+        return res.status(500).json({
+            message: "Server error",
             error: error.message
         });
     }
 };
 
-// Get a single blog by ID
+
+// GET ALL BLOGS
+const getAllBlogs = async (req, res) => {
+    try {
+        const blogs = await Blog.find()
+            .populate("author", "-password")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            message: "Blogs retrieved successfully",
+            count: blogs.length,
+            blogs
+        });
+
+    } catch (error) {
+        console.error("Get All Blogs Error:", error);
+
+        return res.status(500).json({
+            message: "Server error",
+            error: error.message
+        });
+    }
+};
+
+
+// GET BLOG BY ID
 const getBlogById = async (req, res) => {
     try {
-        const blogId = req.params.id;
-
-        const blog = await Blog.findById(blogId)
+        const blog = await Blog.findById(req.params.id)
             .populate("author", "-password");
 
         if (!blog) {
             return res.status(404).json({
-                message: 'Blog not found'
+                message: "Blog not found"
             });
         }
 
-        res.status(200).json({ blog });
-
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            message: 'Server error',
-            error: error.message
-        });
-    }
-};
-
-// Update blog
-const updateBlog = async (req, res) => {
-    try {
-        const blogId = req.params.id;
-        const { title, content, image } = req.body;
-
-        const blog = await Blog.findById(blogId);
-
-        if (!blog) {
-            return res.status(404).json({
-                message: 'Blog not found'
-            });
-        }
-
-        // Update blog fields
-        blog.title = title ?? blog.title;
-        blog.content = content ?? blog.content;
-        blog.image = image ?? blog.image;
-
-        await blog.save();
-
-        await blog.populate("author", "-password");
-
-        res.status(200).json({
-            message: 'Blog updated successfully',
+        return res.status(200).json({
+            message: "Blog retrieved successfully",
             blog
         });
 
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            message: 'Server error',
+        console.error("Get Blog Error:", error);
+
+        return res.status(500).json({
+            message: "Server error",
             error: error.message
         });
     }
 };
 
-// Delete blog
-const deleteBlog = async (req, res) => {
-    try {
-        const blogId = req.params.id;
 
-        const blog = await Blog.findById(blogId);
+// DELETE BLOG BY ID
+const deleteBlogById = async (req, res) => {
+    try {
+        const blog = await Blog.findByIdAndDelete(req.params.id);
 
         if (!blog) {
             return res.status(404).json({
-                message: 'Blog not found'
+                message: "Blog not found"
             });
         }
 
-        await Blog.findByIdAndDelete(blogId);
-
-        res.status(200).json({
-            message: 'Blog deleted successfully'
+        return res.status(200).json({
+            message: "Blog deleted successfully"
         });
 
     } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            message: 'Server error',
+        console.error("Delete Blog Error:", error);
+
+        return res.status(500).json({
+            message: "Server error",
             error: error.message
         });
     }
 };
 
+
+// UPDATE BLOG BY ID
+const updateBlogById = async (req, res) => {
+    try {
+        const { title, content, image, category } = req.body;
+
+        const blog = await Blog.findByIdAndUpdate(
+            req.params.id,
+            {
+                title,
+                content,
+                image,
+                category
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        ).populate("author", "-password");
+
+        if (!blog) {
+            return res.status(404).json({
+                message: "Blog not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Blog updated successfully",
+            blog
+        });
+
+    } catch (error) {
+        console.error("Update Blog Error:", error);
+
+        return res.status(500).json({
+            message: "Server error",
+            error: error.message
+        });
+    }
+};
+
+
+// EXPORT CONTROLLERS
 module.exports = {
     createBlog,
+    getAllBlogs,
     getBlogById,
-    updateBlog,
-    deleteBlog
+    deleteBlogById,
+    updateBlogById
 };

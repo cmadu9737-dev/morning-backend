@@ -1,29 +1,44 @@
 
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 
-const {
-    createBlog,
-    getBlogById,
-    deleteBlog,
-    updateBlog
-} = require("../controller/blogController.js");
+const blogController = require("../controller/blogController.js");
+const protect = require("../middleWare/authMiddleWare.js");
 
-const { authenticateUser: protect } = require("../middleWare/authMiddleWare.js");
+// DEBUG: Check imported functions
+console.log("BLOG CONTROLLER:", blogController);
+console.log("PROTECT MIDDLEWARE:", typeof protect);
 
-// Create a new blog
-router.post("/", protect, createBlog);
+console.log("CREATE BLOG:", typeof blogController.createBlog);
+console.log("GET ALL BLOGS:", typeof blogController.getAllBlogs);
+console.log("GET BLOG:", typeof blogController.getBlogById);
+console.log("DELETE BLOG:", typeof blogController.deleteBlogById);
+console.log("UPDATE BLOG:", typeof blogController.updateBlogById);
 
-console.log("protect:", typeof protect);
-console.log("createBlog:", typeof createBlog);
+// Validate middleware and controllers
+if (typeof protect !== "function") {
+    throw new Error("protect middleware is not a function. Check authMiddleWare.js");
+}
 
-// Get a single blog
-router.get("/:id", getBlogById);
+Object.entries(blogController).forEach(([name, handler]) => {
+    if (typeof handler !== "function") {
+        throw new Error(`${name} is not a function. Check blogController.js exports.`);
+    }
+});
 
-// Update a blog
-router.put("/updateblog/:id", protect, updateBlog);
+// CREATE BLOG
+router.post("/create", protect, blogController.createBlog);
 
-// Delete a blog
-router.delete("/delete/:id", protect, deleteBlog);
+// GET ALL BLOGS
+router.get("/getAll", blogController.getAllBlogs);
+
+// GET BLOG BY ID
+router.get("/get/:id", blogController.getBlogById);
+
+// DELETE BLOG
+router.delete("/delete/:id", protect, blogController.deleteBlogById);
+
+// UPDATE BLOG
+router.put("/update/:id", protect, blogController.updateBlogById);
 
 module.exports = router;
