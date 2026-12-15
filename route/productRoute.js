@@ -25,4 +25,17 @@ if (typeof createProduct !== "function") {
 // CREATE PRODUCT
 router.post("/create", protect, createProduct);
 
+// GET ALL PRODUCTS
+router.get("/getAll", createProduct);
+
+// GET PRODUCT BY ID
+router.get("/get/:id", createProduct);
+
+// DELETE PRODUCT
+router.delete("/delete/:id", protect, createProduct);
+
+// UPDATE PRODUCT
+router.put("/update/:id", protect, createProduct);
+
+
 module.exports = router;
